@@ -19,10 +19,12 @@ LABELS = {"DRAFTED_FOR_TEAM": ("Draft ready", "ok"), "HOLD": ("Needs review", "h
           "ERROR": ("Stopped", "bad"), "RUNNING": ("Processing", "na"), "PAID_SANDBOX": ("Sandbox effect", "note")}
 
 
-def mount_research(app, shell, *, data_dir, team, mode="demo", registry=None, structured_reader=None, crustdata_key=None):
+def mount_research(app, shell, *, data_dir, team, mode="demo", registry=None, structured_reader=None, crustdata_key=None, supplier_reader=None):
     engine = Engine(data_dir, team=team, mode=mode, registry=registry, authorizations=[], structured_reader=structured_reader, crustdata_key=crustdata_key)
     app.state.research_engine = engine
     app.include_router(create_router(engine), prefix="/core")
+    from .supplier_ui import mount_supplier_finder, search_panel
+    finder = mount_supplier_finder(app, shell, data_dir=Path(data_dir), key_loader=crustdata_key, reader=supplier_reader)
     router = APIRouter()
     fixtures = FIXTURES
     samples = {"academic_bom.txt": ("Author changed institution", "Separate the author from the supplier and prepare a team request."),
@@ -52,7 +54,8 @@ def mount_research(app, shell, *, data_dir, team, mode="demo", registry=None, st
             rows.append(f'<tr><td><a href="/research/cases/{escape(case["id"])}">{escape(doc.get("reference") or case["id"])}</a></td><td>{chip(case["status"])}</td><td>{escape((doc.get("contact") or {}).get("name", "Not yet extracted"))}</td><td>{len(state.get("findings", []))}</td></tr>')
         sample_buttons = "".join(f'<li><button class="sample" name="sample" value="{name}"><b>{title}</b><span class="d">{detail}</span></button></li>' for name, (title, detail) in samples.items()) if mode == "demo" else '<p>Upload a document to start a sourced review.</p>'
         body = f'''<div class="page-head"><p class="eyebrow">Research desk</p><h1>Lab procurement</h1><p class="lede">Check suppliers, trace the author’s listed affiliation, and prepare a materials or code request for your team.</p></div>
-{banner()}
+{search_panel(finder)}
+<h2>Materials review</h2>{banner()}
 <div class="cols even"><section class="panel"><div class="panel-head"><h2>Review a materials list</h2></div>
 <form class="panel-body" method="post" action="/research/cases" enctype="multipart/form-data" data-busy="Starting review…">
 <div class="field"><label for="research-text">Paper reference, suppliers and materials</label><textarea id="research-text" name="raw" placeholder="Paste the paper title, supplier names and websites, and the materials you need. Or upload a text PDF."></textarea></div>

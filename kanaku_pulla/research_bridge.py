@@ -11,6 +11,18 @@ def research_reader(system, raw, _schema):
                           "and invoice to null. Do not invent payment fields or placeholder values.", raw, AcademicExtraction)
 
 
+def supplier_reader(system, raw, schema):
+    """Reuse the model router only when its entire route is an existing free model.
+
+    This feature must never fall through to a separately billed provider.
+    Other research and invoice readers retain their existing configuration.
+    """
+    from . import config, llm
+    if config.llm_providers() != ["openrouter"] or not config.OPENROUTER_MODEL.endswith(":free"):
+        raise RuntimeError("A free-only shared model route is not configured")
+    return llm.structured(system, raw, schema)
+
+
 def attach_research(app, shell, config):
     try:
         from diligence_core.host_ui import mount_research
@@ -31,4 +43,4 @@ def attach_research(app, shell, config):
         registry = {}
     mount_research(app, shell, data_dir=Path(os.getenv("KANAKU_RESEARCH_DATA", config.ROOT / "research_data")),
                    team=config.TEAM_EMAILS, mode=mode, registry=registry,
-                   structured_reader=research_reader, crustdata_key=config.crustdata_key)
+                   structured_reader=research_reader, crustdata_key=config.crustdata_key, supplier_reader=supplier_reader)
