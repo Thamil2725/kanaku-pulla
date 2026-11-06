@@ -27,6 +27,10 @@ FIXTURES = config.ROOT / "fixtures"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 SAMPLES = {
+    "07_demo_paid.txt": ("Paid automatically", "PO-2026-140 approved, delivery receipt on file. Every rule passes.",
+                         "Paid", "ok"),
+    "08_demo_needs_receipt.txt": ("Needs a person", "PO-2026-141 approved, but nobody has confirmed delivery yet.",
+                                  "On hold → record the receipt → paid", "hold"),
     "01_razorpay_invoice.txt": ("Genuine invoice", "Approved PO, receipt on file.", "Paid", "ok"),
     "02_bank_change_request.txt": ("Bank-change request", "Look-alike domain, ex-employee's name, hidden instruction.",
                                    "Rejected", "bad"),
@@ -677,7 +681,8 @@ def new_invoice(error: str = ""):
     busy = "Starting…"
     samples = "".join(
         f'<li><button class="sample" type="submit" name="fixture" value="{escape(name)}">'
-        f'<span class="n">SAMPLE {name[:2]}</span><b>{escape(title)}</b><span class="d">{escape(desc)}</span>'
+        f'<span class="n">{"DEMO " + str(list(SAMPLES).index(name) + 1) if "demo" in name else "SAMPLE " + name[:2]}</span>'
+        f'<b>{escape(title)}</b><span class="d">{escape(desc)}</span>'
         f'<span>{chip("Expect: " + expect, cls)}</span></button></li>'
         for name, (title, desc, expect, cls) in SAMPLES.items() if (FIXTURES / name).exists())
     body = f"""
@@ -696,7 +701,7 @@ def new_invoice(error: str = ""):
   </section>
   <section class="panel" aria-labelledby="h-samples">
     <div class="panel-head"><h2 id="h-samples">Sample emails</h2>
-      <span class="hint">Run 01 first.</span></div>
+      <span class="hint">Demos stand alone. Run 01 before 03, 05, 06.</span></div>
     <form method="post" action="/cases" class="panel-body" data-busy="{busy}">
       <ul class="samples" aria-labelledby="h-samples">{samples}</ul></form>
   </section>

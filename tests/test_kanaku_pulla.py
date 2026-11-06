@@ -600,3 +600,16 @@ def test_vendor_context_from_crustdata_is_shown_but_never_decides(env, monkeypat
     from kanaku_pulla.web import app
     page = TestClient(app).get(f"/cases/{case_id}/vendor").text
     assert "4,038" in page and "Finance Controller" in page and "Payments firm hit by fraud" in page
+
+
+def test_demo_samples_for_the_video(env):
+    c = env.conn
+    process(c, load("01_razorpay_invoice.txt"))  # other samples run first must not change the demos
+    assert process(c, load("07_demo_paid.txt"))[1] == "PAID"
+    case_id, st = process(c, load("08_demo_needs_receipt.txt"))
+    assert st == "HOLD"
+    needs = [f["needs"] for f in state_of(c, case_id)["findings"] if f.get("needs")]
+    assert len(needs) == 1 and needs[0]["provide_as"] == "receipt" and needs[0]["ask"] == "ops-lead@kanaku.local"
+    pipeline.provide_receipt(c, case_id, "ops-lead@kanaku.local", "Checkout customisation delivered and tested on 5 Nov")
+    assert status(c, case_id) == "PAID"
+    assert sorted(p["amount_paise"] for p in payouts()) == [3540000, 7080000, 11800000]

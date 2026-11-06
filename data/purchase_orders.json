@@ -31,5 +31,38 @@
     "status": "approved",
     "receipts": [],
     "currency": "INR"
+  },
+  {
+    "po_number": "PO-2026-140",
+    "vendor_id": "V-RZP",
+    "description": "RazorpayX payouts usage, FY 2026-27",
+    "approved_amount": 300000,
+    "approved_by": "finance-head@kanaku.local (Head of Finance)",
+    "approved_on": "2026-04-02",
+    "requested_by": "ops-lead@kanaku.local",
+    "status": "approved",
+    "currency": "INR",
+    "receipts": [
+      {
+        "id": "GRN-2026-402",
+        "amount": 70800,
+        "currency": "INR",
+        "note": "October 2026 payouts usage reconciled against the RazorpayX dashboard",
+        "recorded_by": "ops-lead@kanaku.local",
+        "recorded_at": "2026-11-03"
+      }
+    ]
+  },
+  {
+    "po_number": "PO-2026-141",
+    "vendor_id": "V-RZP",
+    "description": "Checkout page customisation (one-time)",
+    "approved_amount": 35400,
+    "approved_by": "finance-head@kanaku.local (Head of Finance)",
+    "approved_on": "2026-10-28",
+    "requested_by": "ops-lead@kanaku.local",
+    "status": "approved",
+    "currency": "INR",
+    "receipts": []
   }
 ]
